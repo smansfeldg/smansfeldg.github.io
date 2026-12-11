@@ -208,6 +208,8 @@ Each project card has three clear parts: a small status strip, a growing descrip
 
 Card hover changes border/fill, adds `--glow-border`, fades in a 1px purple gradient at the top (opacity `0.6`), turns the title purple, and reveals the title's 12px external-link icon. The separate access link turns purple on hover. The card itself remains an article with links, not a full-card button. Its accessible action name includes the visible action label and the project name.
 
+On fine-pointer desktops (> 768px), projects with `preview` in `content.json` show a hover/focus preview box over the opposite column: a secondary-surface bar (status dot, domain, `LIVE`/`CAPTURE` label) above a 16:10 view of the real site, either a lazily created scaled iframe (`live`) or a real capture from `src/assets/projects/` (`capture`). It is a non-interactive layer (`aria-hidden`, no pointer events), never shown on touch or narrow screens, and never an illustration.
+
 ## Commands, buttons, links, and navigation
 
 The site uses ordinary scrolling to read sections, contact/project links for destinations, and the command palette for utilities. The palette provides CV download, theme toggle, other available languages, and social profiles. Do not add a navbar or sidebar as a routine extension of this system.
