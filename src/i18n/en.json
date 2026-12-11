@@ -104,34 +104,11 @@
     "action": "ACCESS",
     "viewTitle": "View project {project}",
     "accessLabel": "ACCESS {project}",
-    "inspector": {
-      "agent": "PROJECT_INSPECTOR",
-      "target": "TARGET_ACQUIRED",
-      "states": {
-        "idle": "IDLE",
-        "acquired": "TARGET_ACQUIRED",
-        "inspecting": "INSPECTING",
-        "ready": "READY"
-      },
-      "hintPointer": "Hover or focus a project to inspect it.",
-      "hintTouch": "Tap PREVIEW on a project to inspect it.",
-      "toggle": "PREVIEW",
-      "toggleLabel": "PREVIEW {project}",
-      "panelLabel": "Inspection of {project}",
-      "action": "INSPECT PROJECT",
-      "actionLabel": "INSPECT PROJECT {project}",
-      "captureAlt": "Screenshot of {project}",
-      "noCapture": "CAPTURE NOT AVAILABLE",
-      "labels": {
-        "type": "TYPE",
-        "stack": "STACK",
-        "scope": "SCOPE",
-        "domain": "DOMAIN",
-        "architecture": "ARCHITECTURE",
-        "infrastructure": "INFRA",
-        "integrations": "INTEGRATIONS",
-        "modules": "MODULES"
-      }
+    "preview": {
+      "live": "LIVE",
+      "capture": "CAPTURE",
+      "loading": "LOADING",
+      "label": "Preview of {project}"
     },
     "items": {
       "cicd-system": {
@@ -144,15 +121,7 @@
       },
       "dealshop": {
         "name": "Dealshop",
-        "description": "Full B2C / B2B e-commerce developed end-to-end and deployed in production.",
-        "inspector": {
-          "category": "E-COMMERCE · B2C / B2B",
-          "narration": "One storefront serves both retail customers and wholesale buyers. Inspect how React, NestJS and PostgreSQL carry both sales models in production.",
-          "facts": {
-            "type": "B2C and B2B e-commerce",
-            "scope": "End-to-end, from design to deployment"
-          }
-        }
+        "description": "Full B2C / B2B e-commerce developed end-to-end and deployed in production."
       },
       "marketfull": {
         "name": "MarketFull",

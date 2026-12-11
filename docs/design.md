@@ -208,8 +208,6 @@ Each project card has three clear parts: a small status strip, a growing descrip
 
 Card hover changes border/fill, adds `--glow-border`, fades in a 1px purple gradient at the top (opacity `0.6`), turns the title purple, and reveals the title's 12px external-link icon. The separate access link turns purple on hover. The card itself remains an article with links, not a full-card button. Its accessible action name includes the visible action label and the project name.
 
-Projects with an `inspector` entry in `content.json` get a PROJECT_INSPECTOR panel (see [project-inspector.md](project-inspector.md)): a `+ PREVIEW` toggle in the status strip, a one-line agent status above the grid, and a panel that floats over the opposite column on fine-pointer desktops and expands inside the card on touch or narrow screens. It reuses the header/body and key/value patterns; green is limited to the `READY` state; captures are real screenshots or the `NO_CAPTURE` fallback, never illustrations.
-
 ## Commands, buttons, links, and navigation
 
 The site uses ordinary scrolling to read sections, contact/project links for destinations, and the command palette for utilities. The palette provides CV download, theme toggle, other available languages, and social profiles. Do not add a navbar or sidebar as a routine extension of this system.
