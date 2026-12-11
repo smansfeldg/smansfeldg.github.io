@@ -104,6 +104,35 @@
     "action": "ACCEDER",
     "viewTitle": "Ver el proyecto {project}",
     "accessLabel": "ACCEDER {project}",
+    "inspector": {
+      "agent": "PROJECT_INSPECTOR",
+      "target": "TARGET_ACQUIRED",
+      "states": {
+        "idle": "IDLE",
+        "acquired": "TARGET_ACQUIRED",
+        "inspecting": "INSPECTING",
+        "ready": "READY"
+      },
+      "hintPointer": "Pasá el cursor o enfocá un proyecto para inspeccionarlo.",
+      "hintTouch": "Tocá VISTA PREVIA en un proyecto para inspeccionarlo.",
+      "toggle": "VISTA PREVIA",
+      "toggleLabel": "VISTA PREVIA de {project}",
+      "panelLabel": "Inspección de {project}",
+      "action": "INSPECCIONAR PROYECTO",
+      "actionLabel": "INSPECCIONAR PROYECTO {project}",
+      "captureAlt": "Captura de {project}",
+      "noCapture": "CAPTURA NO DISPONIBLE",
+      "labels": {
+        "type": "TIPO",
+        "stack": "STACK",
+        "scope": "ALCANCE",
+        "domain": "DOMINIO",
+        "architecture": "ARQUITECTURA",
+        "infrastructure": "INFRA",
+        "integrations": "INTEGRACIONES",
+        "modules": "MÓDULOS"
+      }
+    },
     "items": {
       "cicd-system": {
         "name": "Sistema CI/CD automatizado",
@@ -115,7 +144,15 @@
       },
       "dealshop": {
         "name": "Dealshop",
-        "description": "E-commerce completo B2C / B2B desarrollado de forma integral y desplegado en producción."
+        "description": "E-commerce completo B2C / B2B desarrollado de forma integral y desplegado en producción.",
+        "inspector": {
+          "category": "E-COMMERCE · B2C / B2B",
+          "narration": "Un mismo e-commerce atiende a consumidores finales y a clientes mayoristas. Inspeccioná cómo React, NestJS y PostgreSQL sostienen los dos modelos de venta en producción.",
+          "facts": {
+            "type": "E-commerce B2C y B2B",
+            "scope": "Desarrollo integral, del diseño al despliegue"
+          }
+        }
       },
       "marketfull": {
         "name": "MarketFull",

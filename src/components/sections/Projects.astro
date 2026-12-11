@@ -3,21 +3,52 @@ import { Icon } from "astro-icon/components"
 import Section from "../Section.astro"
 import T from "@/components/T.astro"
 import { tAttr } from "@/i18n"
+import ProjectInspector from "@/components/ProjectInspector.astro"
 import content from "@/data/content.json"
 
 const { projects, skills } = content
+const hasInspector = projects.some((project) => project.inspector)
 ---
 
 <Section id="projects" titleKey="projects.title">
-  <div class="projects-grid">
-    {projects.map(({ id, url, stack, isActive }) => {
+  {hasInspector && (
+    /* Presencia en reposo del agente: una línea, sin animación. Decorativa
+       (aria-hidden): el contenido real de cada inspección vive en su tarjeta. */
+    <p class="inspector-status" data-inspector-status data-state="idle" aria-hidden="true">
+      <span class="status-cursor"></span>
+      <T k="projects.inspector.agent" class="status-agent" />
+      <span class="status-sep">·</span>
+      <T k="projects.inspector.states.idle" class="status-s" data-s="idle" />
+      <span class="status-s" data-s="target">
+        <T k="projects.inspector.states.acquired" />: <span class="status-target" data-inspector-target></span>
+      </span>
+      <span class="status-hint" data-s="idle">
+        <T k="projects.inspector.hintPointer" class="hint-pointer" />
+        <T k="projects.inspector.hintTouch" class="hint-touch" />
+      </span>
+    </p>
+  )}
+  <div class="projects-grid" data-inspector-grid>
+    {projects.map(({ id, url, stack, isActive, inspector }) => {
       const projectSlug = id.replace(/-/g, '_');
       const name = `projects.items.${id}.name`;
       return (
-        <article class="project-card">
+        <article class="project-card" data-inspectable={inspector ? "" : undefined}>
           <div class="project-status">
             <span class={`status-dot ${isActive ? 'active' : ''}`}></span>
             <T k={isActive ? 'projects.online' : 'projects.offline'} class="status-label" />
+              {inspector && (
+                <button
+                  type="button"
+                  class="inspector-toggle"
+                  aria-expanded="false"
+                  aria-controls={`inspector-${id}`}
+                  {...tAttr({ "aria-label": "projects.inspector.toggleLabel" }, { project: `@${name}` })}
+                  data-track={`project_preview_${projectSlug}`}
+                >
+                  <T k="projects.inspector.toggle" />
+                </button>
+              )}
           </div>
           <div class="project-body">
             <h3>
@@ -65,6 +96,7 @@ const { projects, skills } = content
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
             </a>
           </div>
+          {inspector && <ProjectInspector id={id} url={url} stack={stack} facts={inspector.facts} />}
         </article>
       )
     })}
@@ -85,7 +117,6 @@ const { projects, skills } = content
     display: flex;
     flex-direction: column;
     transition: all var(--transition-normal);
-    overflow: hidden;
   }
 
   .project-card::before {
@@ -100,13 +131,15 @@ const { projects, skills } = content
     transition: opacity var(--transition-normal);
   }
 
-  .project-card:hover {
+  .project-card:hover,
+  .project-card[data-open] {
     border-color: var(--border-hover);
     background: var(--bg-panel-hover);
     box-shadow: var(--glow-border);
   }
 
-  .project-card:hover::before {
+  .project-card:hover::before,
+  .project-card[data-open]::before {
     opacity: 0.6;
   }
 
@@ -168,7 +201,8 @@ const { projects, skills } = content
     transition: color var(--transition-fast);
   }
 
-  .project-card:hover .project-body h3 a {
+  .project-card:hover .project-body h3 a,
+  .project-card[data-open] .project-body h3 a {
     color: var(--accent-purple-text);
   }
 
@@ -255,9 +289,380 @@ const { projects, skills } = content
     color: var(--accent-purple-text);
   }
 
+  /* ── PROJECT_INSPECTOR ───────────────────────────────────────────────── */
+
+  .inspector-status {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-bottom: 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  @media (scripting: enabled) {
+    .inspector-status {
+      display: flex;
+    }
+  }
+
+  .status-cursor {
+    width: 5px;
+    height: 10px;
+    background: var(--accent-purple);
+  }
+
+  .inspector-status[data-state="inspecting"] .status-cursor {
+    animation: inspectorBlink 1s step-end infinite;
+  }
+
+  .status-agent {
+    color: var(--accent-purple-text);
+    font-weight: 600;
+  }
+
+  .status-target {
+    color: var(--text-primary);
+    text-transform: uppercase;
+  }
+
+  .inspector-status [data-s] {
+    display: none;
+  }
+
+  .inspector-status[data-state="idle"] [data-s="idle"],
+  .inspector-status:not([data-state="idle"]) [data-s="target"] {
+    display: inline;
+  }
+
+  .status-hint {
+    letter-spacing: 0.03em;
+  }
+
+  .hint-touch {
+    display: none;
+  }
+
+  @keyframes inspectorBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .inspector-toggle {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    margin: -4px -6px -4px auto;
+    padding: 3px 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      color var(--transition-fast),
+      background var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .inspector-toggle::before {
+    content: "+";
+    color: var(--accent-purple-text);
+  }
+
+  .inspector-toggle[aria-expanded="true"]::before {
+    content: "−";
+  }
+
+  .inspector-toggle:hover,
+  .inspector-toggle[aria-expanded="true"] {
+    color: var(--accent-purple-text);
+    background: var(--accent-purple-dim);
+    border-color: var(--border-hover);
+  }
+
+  .inspector-toggle:focus-visible {
+    outline: 1px solid var(--accent-purple);
+    outline-offset: 2px;
+  }
+
+  /* El control explícito solo existe con JS; sin JS el escritorio sigue
+     teniendo :hover / :focus-within (abajo). */
+  @media (scripting: enabled) {
+    .inspector-toggle {
+      display: inline-flex;
+    }
+
+  }
+
+  /* Tarjeta abierta: con JS manda [data-open]. Sin JS, solo escritorio con
+     puntero fino, por hover o foco. */
+  .project-card[data-open] > :global(.inspector) {
+    display: block;
+    animation: inspectorIn 150ms ease-out;
+  }
+
+  @media (scripting: none) and (hover: hover) and (pointer: fine) and (width > 768px) {
+    .project-card:is(:hover, :focus-within) > :global(.inspector) {
+      display: block;
+    }
+  }
+
+  @keyframes inspectorIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Escritorio con puntero fino: el panel flota sobre la columna opuesta,
+     alineado al borde superior de la grilla (el script fija `top`). No
+     desplaza nada: es una capa, así que no hay layout shift. */
+  @media (hover: hover) and (pointer: fine) and (width > 768px) {
+    .projects-grid {
+      position: relative;
+    }
+
+    .project-card:is([data-open], :hover, :focus-within) {
+      z-index: 3;
+    }
+
+    .project-card > :global(.inspector) {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      border: 1px solid var(--border-hover);
+      box-shadow: var(--glow-border), 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+
+    .project-card:nth-child(odd) > :global(.inspector) {
+      left: calc(100% + 16px);
+    }
+
+    .project-card:nth-child(even) > :global(.inspector) {
+      right: calc(100% + 16px);
+    }
+
+    /* Puente invisible sobre el hueco de 16px para que el cursor pueda
+       cruzar de la tarjeta al panel sin cerrarlo. */
+    .project-card > :global(.inspector)::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 18px;
+    }
+
+    .project-card:nth-child(odd) > :global(.inspector)::before {
+      right: 100%;
+    }
+
+    .project-card:nth-child(even) > :global(.inspector)::before {
+      left: 100%;
+    }
+  }
+
+  @media not ((hover: hover) and (pointer: fine)), (width <= 768px) {
+    .hint-pointer {
+      display: none;
+    }
+
+    .hint-touch {
+      display: inline;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-card[data-open] > :global(.inspector) {
+      animation: none;
+    }
+
+    .inspector-status[data-state="inspecting"] .status-cursor {
+      animation: none;
+    }
+  }
+
+  @media print {
+    .inspector-status,
+    .inspector-toggle,
+    .project-card > :global(.inspector) {
+      display: none !important;
+    }
+  }
+
   @media (width <= 768px) {
     .projects-grid {
       grid-template-columns: 1fr;
     }
+
+    .inspector-toggle {
+      min-height: 44px;
+      margin: -8px -12px -8px auto;
+      padding: 0 12px;
+      border-width: 0 0 0 1px;
+    }
   }
 </style>
+
+<script>
+  import { subscribeLanguage } from "@/i18n"
+
+  /*
+   * Comportamiento de PROJECT_INSPECTOR. El contenido ya está en el HTML;
+   * esto solo decide qué tarjeta está abierta, dónde se ubica el panel y en
+   * qué estado está el agente.
+   *
+   * Estados (data-state): idle → (apertura) inspecting mientras la captura
+   * carga → ready. No hay esperas artificiales: si no hay captura o ya está en
+   * caché, pasa directo a ready.
+   *
+   * Listeners: todos sobre la grilla y sus tarjetas, salvo un `pointerdown` en
+   * `document` que existe solo mientras hay un panel fijado.
+   */
+  const grid = document.querySelector<HTMLElement>("[data-inspector-grid]")
+  const cards = grid ? [...grid.querySelectorAll<HTMLElement>("[data-inspectable]")] : []
+
+  if (grid && cards.length) {
+    const status = document.querySelector<HTMLElement>("[data-inspector-status]")
+    const statusTarget = status?.querySelector<HTMLElement>("[data-inspector-target]")
+    const floating = matchMedia("(hover: hover) and (pointer: fine) and (width > 768px)")
+
+    let current: HTMLElement | null = null
+    let pinned = false
+    let closeTimer = 0
+    // Tarjeta cerrada con Escape: no se reabre por el foco que le devolvemos.
+    let dismissed: HTMLElement | null = null
+
+    const panelOf = (card: HTMLElement) => card.querySelector<HTMLElement>("[data-inspector]")!
+    const toggleOf = (card: HTMLElement) => card.querySelector<HTMLButtonElement>(".inspector-toggle")
+    const nameOf = (card: HTMLElement) => card.querySelector(".insp-name")?.textContent ?? ""
+
+    const setState = (card: HTMLElement, state: "inspecting" | "ready") => {
+      card.dataset.state = state
+      if (card === current && status) status.dataset.state = state
+    }
+
+    const onOutside = (event: PointerEvent) => {
+      if (current && !current.contains(event.target as Node)) close()
+    }
+
+    const setPinned = (value: boolean) => {
+      if (value === pinned) return
+      pinned = value
+      if (value) document.addEventListener("pointerdown", onOutside)
+      else document.removeEventListener("pointerdown", onOutside)
+    }
+
+    const open = (card: HTMLElement, pin = false) => {
+      clearTimeout(closeTimer)
+      if (current && current !== card) close()
+      setPinned(pin || (pinned && current === card))
+      if (current === card) return
+
+      current = card
+      const panel = panelOf(card)
+      card.dataset.open = ""
+      toggleOf(card)?.setAttribute("aria-expanded", "true")
+
+      // Flotante: alinear al borde superior de la grilla, en la columna opuesta.
+      panel.style.top = floating.matches ? `${-card.offsetTop}px` : ""
+
+      if (statusTarget) statusTarget.textContent = nameOf(card)
+
+      const capture = panel.querySelector<HTMLImageElement>("img[data-insp-capture]")
+      if (capture && !capture.complete) {
+        setState(card, "inspecting")
+        const done = () => setState(card, "ready")
+        capture.addEventListener("load", done, { once: true })
+        capture.addEventListener("error", done, { once: true })
+      } else {
+        setState(card, "ready")
+      }
+    }
+
+    function close() {
+      clearTimeout(closeTimer)
+      setPinned(false)
+      if (!current) return
+      const card = current
+      current = null
+      delete card.dataset.open
+      toggleOf(card)?.setAttribute("aria-expanded", "false")
+      if (status) status.dataset.state = "idle"
+    }
+
+    const scheduleClose = () => {
+      clearTimeout(closeTimer)
+      closeTimer = window.setTimeout(close, 120)
+    }
+
+    for (const card of cards) {
+      card.addEventListener("pointerenter", (event) => {
+        if (floating.matches && event.pointerType === "mouse") {
+          dismissed = null
+          open(card)
+        }
+      })
+      card.addEventListener("pointerleave", (event) => {
+        if (floating.matches && event.pointerType === "mouse" && card === current && !pinned) {
+          scheduleClose()
+        }
+      })
+      card.addEventListener("click", (event) => {
+        const target = event.target as HTMLElement
+        const toggle = target.closest(".inspector-toggle")
+        if (toggle) {
+          const isOpen = current === card
+          // En flotante, el primer clic fija el panel que el hover ya abrió.
+          if (isOpen && (pinned || !floating.matches)) close()
+          else open(card, true)
+          return
+        }
+        // Táctil / angosto: tocar la tarjeta (fuera de enlaces y del panel)
+        // también abre la inspección.
+        if (!floating.matches && !target.closest("a, button, [data-inspector]")) {
+          if (current === card) close()
+          else open(card, true)
+        }
+      })
+    }
+
+    // Teclado: en flotante, el foco dentro de una tarjeta la inspecciona. En
+    // modo en flujo no, para que tabular no empuje el contenido; ahí está el
+    // control explícito.
+    grid.addEventListener("focusin", (event) => {
+      const card = (event.target as HTMLElement).closest<HTMLElement>("[data-inspectable]")
+      if (card !== dismissed) dismissed = null
+      if (card && card !== dismissed && floating.matches) open(card, pinned && card === current)
+    })
+    grid.addEventListener("focusout", (event) => {
+      if (!current || pinned || !floating.matches) return
+      const next = event.relatedTarget as Node | null
+      if (next && current.contains(next)) return
+      if (current.matches(":hover")) return
+      close()
+    })
+    grid.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !current) return
+      const card = current
+      const hadFocus = card.contains(document.activeElement)
+      close()
+      dismissed = card
+      if (hadFocus) toggleOf(card)?.focus()
+    })
+
+    floating.addEventListener("change", close)
+    subscribeLanguage(() => {
+      if (current && statusTarget) {
+        // El binder escribe los nodos en el mismo tick; leer después.
+        requestAnimationFrame(() => {
+          if (current) statusTarget.textContent = nameOf(current)
+        })
+      }
+    })
+  }
+</script>

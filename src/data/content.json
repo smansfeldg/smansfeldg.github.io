@@ -140,7 +140,10 @@
       "id": "dealshop",
       "isActive": true,
       "url": "https://www.dealshop.com.ar/",
-      "stack": ["react", "nestjs", "postgresql"]
+      "stack": ["react", "nestjs", "postgresql"],
+      "inspector": {
+        "facts": ["type", "stack", "scope", "domain"]
+      }
     },
     {
       "id": "marketfull",
